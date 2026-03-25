@@ -278,6 +278,7 @@ public class NestedScrollWebView extends WebView implements NestedScrollingChild
                     mLastMotionY = y - mScrollOffset[1];
 
                     final int oldY = getScrollY();
+                    final int horizontalRange = getHorizontalScrollRange();
                     final int range = getScrollRange();
                     final int overscrollMode = getOverScrollMode();
                     boolean canOverscroll = overscrollMode == OVER_SCROLL_ALWAYS
@@ -286,7 +287,7 @@ public class NestedScrollWebView extends WebView implements NestedScrollingChild
                     // Calling overScrollByCompat will call onOverScrolled, which
                     // calls onScrollChanged if applicable.
                     boolean clearVelocityTracker =
-                            overScrollByCompat(0, deltaY, 0, getScrollY(), 0, range, 0,
+                            overScrollByCompat(0, deltaY, getScrollX(), getScrollY(), horizontalRange, range, 0,
                                     0, true) && !hasNestedScrollingParent(ViewCompat.TYPE_TOUCH);
 
                     final int scrolledDeltaY = getScrollY() - oldY;
@@ -400,12 +401,13 @@ public class NestedScrollWebView extends WebView implements NestedScrollingChild
                 ViewCompat.TYPE_NON_TOUCH);
         unconsumed -= mScrollConsumed[1];
 
+        final int horizontalRange = getHorizontalScrollRange();
         final int range = getScrollRange();
 
         if (unconsumed != 0) {
             // Internal Scroll
             final int oldScrollY = getScrollY();
-            overScrollByCompat(0, unconsumed, getScrollX(), oldScrollY, 0, range, 0, 0, false);
+            overScrollByCompat(0, unconsumed, getScrollX(), oldScrollY, horizontalRange, range, 0, 0, false);
             final int scrolledByMe = getScrollY() - oldScrollY;
             unconsumed -= scrolledByMe;
 
@@ -537,7 +539,7 @@ public class NestedScrollWebView extends WebView implements NestedScrollingChild
         }
 
         if (clampedY && !hasNestedScrollingParent(ViewCompat.TYPE_NON_TOUCH)) {
-            mScroller.springBack(newScrollX, newScrollY, 0, 0, 0, getScrollRange());
+            mScroller.springBack(newScrollX, newScrollY, 0, scrollRangeX, 0, getScrollRange());
         }
 
         onOverScrolled(newScrollX, newScrollY, clampedX, clampedY);
@@ -749,6 +751,10 @@ public class NestedScrollWebView extends WebView implements NestedScrollingChild
 
     private int getScrollRange() {
         return computeVerticalScrollRange();
+    }
+
+    private int getHorizontalScrollRange() {
+        return Math.max(0, computeHorizontalScrollRange() - computeHorizontalScrollExtent());
     }
 
     /* Extra functionalities */
