@@ -268,9 +268,12 @@ public class NestedScrollWebView extends WebView implements NestedScrollingChild
                 }
                 if (mIsBeingDragged) {
                     // Start with nested pre scrolling
+                    mScrollOffset[0] = 0;
+                    mScrollOffset[1] = 0;
                     if (dispatchNestedPreScroll(0, deltaY, mScrollConsumed, mScrollOffset,
                             ViewCompat.TYPE_TOUCH)) {
                         deltaY -= mScrollConsumed[1];
+                        vtev.offsetLocation(0, mScrollOffset[1]);
                         mNestedYOffset += mScrollOffset[1];
                     }
 
@@ -294,11 +297,14 @@ public class NestedScrollWebView extends WebView implements NestedScrollingChild
 
                     mScrollConsumed[1] = 0;
 
-                    dispatchNestedScroll(0, scrolledDeltaY, 0, unconsumedY, mScrollOffset,
-                            ViewCompat.TYPE_TOUCH, mScrollConsumed);
-
-                    mLastMotionY -= mScrollOffset[1];
-                    mNestedYOffset += mScrollOffset[1];
+                    mScrollOffset[0] = 0;
+                    mScrollOffset[1] = 0;
+                    if (dispatchNestedScroll(0, scrolledDeltaY, 0, unconsumedY, mScrollOffset,
+                            ViewCompat.TYPE_TOUCH, mScrollConsumed)) {
+                        mLastMotionY -= mScrollOffset[1];
+                        vtev.offsetLocation(0, mScrollOffset[1]);
+                        mNestedYOffset += mScrollOffset[1];
+                    }
 
                     if (canOverscroll) {
                         deltaY -= mScrollConsumed[1];
